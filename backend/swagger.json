@@ -1,0 +1,1227 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Mini LMS API",
+    "description": "Google Classroom Clone API - Rust, Axum, PocketBase",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Development server" }
+  ],
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register new user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registration successful",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Login user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get current user profile",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "User profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/User" },
+                    "message": { "type": "string", "nullable": true }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Authentication"],
+        "summary": "Update current user profile",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUserRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Authentication"],
+        "summary": "Delete current user account",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Account deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/classes": {
+      "get": {
+        "tags": ["Classes"],
+        "summary": "List my classes",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List of classes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Class" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Classes"],
+        "summary": "Create a new class",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateClassRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Class created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Class" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/classes/{class_id}": {
+      "get": {
+        "tags": ["Classes"],
+        "summary": "Get class by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Class details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Class" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Classes"],
+        "summary": "Update class",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateClassRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Class updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Classes"],
+        "summary": "Delete class",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Class deleted"
+          }
+        }
+      }
+    },
+    "/api/classes/code/{code}": {
+      "get": {
+        "tags": ["Classes"],
+        "summary": "Get class by code",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Class found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Class" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/classes/join": {
+      "post": {
+        "tags": ["Classes"],
+        "summary": "Join a class",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/JoinClassRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Joined class"
+          }
+        }
+      }
+    },
+    "/api/classes/{class_id}/leave": {
+      "post": {
+        "tags": ["Classes"],
+        "summary": "Leave a class",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Left class"
+          }
+        }
+      }
+    },
+    "/api/classes/{class_id}/members": {
+      "get": {
+        "tags": ["Classes"],
+        "summary": "List class members",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/UserWithRole" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/classes/{class_id}/announcements": {
+      "get": {
+        "tags": ["Announcements"],
+        "summary": "List announcements for class",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of announcements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Announcement" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Announcements"],
+        "summary": "Create announcement",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateAnnouncementRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Announcement created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Announcement" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/announcements/{announcement_id}": {
+      "get": {
+        "tags": ["Announcements"],
+        "summary": "Get announcement by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "announcement_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Announcement details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Announcement" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Announcements"],
+        "summary": "Update announcement",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "announcement_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateAnnouncementRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Announcement updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Announcements"],
+        "summary": "Delete announcement",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "announcement_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Announcement deleted"
+          }
+        }
+      }
+    },
+    "/api/classes/{class_id}/assignments": {
+      "get": {
+        "tags": ["Assignments"],
+        "summary": "List assignments for class",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of assignments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Assignment" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Create assignment",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateAssignmentRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Assignment created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Assignment" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assignments/{assignment_id}": {
+      "get": {
+        "tags": ["Assignments"],
+        "summary": "Get assignment by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "assignment_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignment details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Assignment" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Assignments"],
+        "summary": "Update assignment",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "assignment_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateAssignmentRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assignment updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Assignments"],
+        "summary": "Delete assignment",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "assignment_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignment deleted"
+          }
+        }
+      }
+    },
+    "/api/attendance": {
+      "post": {
+        "tags": ["Attendance"],
+        "summary": "Mark attendance",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MarkAttendanceRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Attendance marked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Attendance" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/classes/{class_id}/attendance": {
+      "get": {
+        "tags": ["Attendance"],
+        "summary": "List attendance for class",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "class_id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of attendance records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Attendance" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attendance/{attendance_id}": {
+      "get": {
+        "tags": ["Attendance"],
+        "summary": "Get attendance by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "attendance_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attendance record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Attendance" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Attendance"],
+        "summary": "Update attendance",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "attendance_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateAttendanceRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attendance updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Attendance"],
+        "summary": "Delete attendance",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "attendance_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attendance deleted"
+          }
+        }
+      }
+    },
+    "/api/grades": {
+      "get": {
+        "tags": ["Grades"],
+        "summary": "List grades",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List of grades",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Grade" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Grades"],
+        "summary": "Create grade",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateGradeRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Grade created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Grade" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/grades/{grade_id}": {
+      "get": {
+        "tags": ["Grades"],
+        "summary": "Get grade by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "grade_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Grade details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Grade" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Grades"],
+        "summary": "Update grade",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "grade_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateGradeRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Grade updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Grades"],
+        "summary": "Delete grade",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "grade_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Grade deleted"
+          }
+        }
+      }
+    },
+    "/api/comments": {
+      "get": {
+        "tags": ["Comments"],
+        "summary": "List comments",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "parentType", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "parentID", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of comments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Comment" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Comments"],
+        "summary": "Create comment",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateCommentRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Comment created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Comment" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comments/{comment_id}": {
+      "get": {
+        "tags": ["Comments"],
+        "summary": "Get comment by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "comment_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comment details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Comment" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Comments"],
+        "summary": "Update comment",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "comment_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateCommentRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Comment updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Comments"],
+        "summary": "Delete comment",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "comment_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comment deleted"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["email", "name", "password", "password_confirm"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "name": { "type": "string" },
+          "password": { "type": "string", "minLength": 8 },
+          "password_confirm": { "type": "string" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["identity", "password"],
+        "properties": {
+          "identity": { "type": "string", "description": "Email" },
+          "password": { "type": "string" }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string" },
+          "user": { "$ref": "#/components/schemas/User" }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string" },
+          "name": { "type": "string" },
+          "avatar": { "type": "string", "nullable": true },
+          "verified": { "type": "boolean", "nullable": true },
+          "created": { "type": "string" },
+          "updated": { "type": "string" }
+        }
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "password": { "type": "string" },
+          "avatar": { "type": "string" }
+        }
+      },
+      "CreateClassRequest": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "subject": { "type": "string" },
+          "description": { "type": "string" },
+          "cover_image": { "type": "string" }
+        }
+      },
+      "UpdateClassRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "cover_image": { "type": "string" }
+        }
+      },
+      "JoinClassRequest": {
+        "type": "object",
+        "required": ["classCode"],
+        "properties": {
+          "classCode": { "type": "string" }
+        }
+      },
+      "Class": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string", "nullable": true },
+          "classCode": { "type": "string", "nullable": true },
+          "cover_image": { "type": "string", "nullable": true },
+          "created": { "type": "string" },
+          "updated": { "type": "string" }
+        }
+      },
+      "UserWithRole": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "avatar": { "type": "string", "nullable": true },
+          "role": { "type": "string" }
+        }
+      },
+      "CreateAnnouncementRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "is_pinned": { "type": "boolean" },
+          "allow_comments": { "type": "boolean" }
+        }
+      },
+      "UpdateAnnouncementRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "is_pinned": { "type": "boolean" },
+          "allow_comments": { "type": "boolean" }
+        }
+      },
+      "Announcement": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "content": { "type": "string", "nullable": true },
+          "authorID": { "type": "string", "nullable": true },
+          "classID": { "type": "string", "nullable": true },
+          "is_pinned": { "type": "boolean", "nullable": true },
+          "allow_comments": { "type": "boolean", "nullable": true },
+          "created": { "type": "string" },
+          "updated": { "type": "string" }
+        }
+      },
+      "CreateAssignmentRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "points": { "type": "number" },
+          "due_date": { "type": "string" },
+          "allow_submission": { "type": "boolean" },
+          "allow_comments": { "type": "boolean" }
+        }
+      },
+      "UpdateAssignmentRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "points": { "type": "number" },
+          "due_date": { "type": "string" },
+          "allow_submission": { "type": "boolean" },
+          "allow_comments": { "type": "boolean" }
+        }
+      },
+      "Assignment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string", "nullable": true },
+          "authorID": { "type": "string", "nullable": true },
+          "classID": { "type": "string", "nullable": true },
+          "points": { "type": "number", "nullable": true },
+          "due_date": { "type": "string", "nullable": true },
+          "allow_submission": { "type": "boolean", "nullable": true },
+          "allow_comments": { "type": "boolean", "nullable": true },
+          "created": { "type": "string" },
+          "updated": { "type": "string" }
+        }
+      },
+      "MarkAttendanceRequest": {
+        "type": "object",
+        "required": ["classID", "date", "records"],
+        "properties": {
+          "classID": { "type": "string" },
+          "date": { "type": "string" },
+          "records": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AttendanceRecord" }
+          }
+        }
+      },
+      "AttendanceRecord": {
+        "type": "object",
+        "required": ["studentID", "status"],
+        "properties": {
+          "studentID": { "type": "string" },
+          "status": { "type": "string", "enum": ["present", "absent", "late", "excused"] },
+          "notes": { "type": "string" }
+        }
+      },
+      "UpdateAttendanceRequest": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      },
+      "Attendance": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "classID": { "type": "string", "nullable": true },
+          "studentID": { "type": "string", "nullable": true },
+          "date": { "type": "string", "nullable": true },
+          "status": { "type": "string", "nullable": true },
+          "notes": { "type": "string", "nullable": true },
+          "created": { "type": "string" },
+          "updated": { "type": "string" }
+        }
+      },
+      "CreateGradeRequest": {
+        "type": "object",
+        "required": ["submissionID", "assignmentID", "studentID", "score", "maxPoints"],
+        "properties": {
+          "submissionID": { "type": "string" },
+          "assignmentID": { "type": "string" },
+          "studentID": { "type": "string" },
+          "score": { "type": "number" },
+          "maxPoints": { "type": "number" },
+          "feedback": { "type": "string" }
+        }
+      },
+      "UpdateGradeRequest": {
+        "type": "object",
+        "properties": {
+          "score": { "type": "number" },
+          "feedback": { "type": "string" }
+        }
+      },
+      "Grade": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "submissionID": { "type": "string", "nullable": true },
+          "assignmentID": { "type": "string", "nullable": true },
+          "studentID": { "type": "string", "nullable": true },
+          "graderID": { "type": "string", "nullable": true },
+          "score": { "type": "number", "nullable": true },
+          "maxPoints": { "type": "number", "nullable": true },
+          "feedback": { "type": "string", "nullable": true },
+          "gradedAt": { "type": "string", "nullable": true },
+          "created": { "type": "string" },
+          "updated": { "type": "string" }
+        }
+      },
+      "CreateCommentRequest": {
+        "type": "object",
+        "required": ["parentType", "parentID", "content"],
+        "properties": {
+          "parentType": { "type": "string", "enum": ["announcement", "assignment"] },
+          "parentID": { "type": "string" },
+          "content": { "type": "string" }
+        }
+      },
+      "UpdateCommentRequest": {
+        "type": "object",
+        "properties": {
+          "content": { "type": "string" }
+        }
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "parentType": { "type": "string", "nullable": true },
+          "parentID": { "type": "string", "nullable": true },
+          "authorID": { "type": "string", "nullable": true },
+          "content": { "type": "string", "nullable": true },
+          "created": { "type": "string" },
+          "updated": { "type": "string" }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    { "name": "Authentication", "description": "User auth: register, login, profile" },
+    { "name": "Classes", "description": "Class CRUD, join, leave, members" },
+    { "name": "Announcements", "description": "Class announcements" },
+    { "name": "Assignments", "description": "Class assignments" },
+    { "name": "Grades", "description": "Grade management" },
+    { "name": "Attendance", "description": "Attendance tracking" },
+    { "name": "Comments", "description": "Comments on announcements/assignments" }
+  ]
+}

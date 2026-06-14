@@ -1,0 +1,27 @@
+# Markdown (all doc files)
+*.md
+
+# Secrets
+.env
+
+# Build outputs - Rust
+target/
+
+# Build outputs - Vite
+dist/
+
+# Dependencies
+node_modules/
+
+# Runtime data
+pb_data/
+pb_backup/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+*.log
+*.tmp
+*.bak

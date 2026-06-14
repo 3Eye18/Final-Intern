@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  pocketbase:
+    image: elestio/pocketbase:${SOFTWARE_VERSION_TAG:-latest}
+    container_name: mini-lms-pocketbase
+    restart: always
+    user: "0:0"
+    ports:
+      - "3253:8090"
+    volumes:
+      - ./pb_data:/pb_data
+    environment:
+      - EMAIL=${PB_ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${PB_ADMIN_PASSWORD}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8090/_/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - mini-lms-network
+
+networks:
+  mini-lms-network:
+    driver: bridge
