@@ -16,21 +16,38 @@
 - [x] Copy and adapt `services/api.tsx`, `context/AuthContext.tsx`, `router.tsx`, `Header.tsx`, `ClassCard.tsx`, pages (Login, Register, Dashboard) from old project
 - [x] Verify backend compiles (`cargo check` — zero errors)
 - [x] Verify frontend compiles (`tsc --noEmit` — zero errors)
-- [~] No Docker for frontend/backend — only PocketBase runs in Docker (via `api/docker-compose.yml`)
-## Phase 2: Core Features (~4 days)
-### Backend
-- [ ] Confirm auth endpoints work (register, login, GET /api/auth/me)
-- [ ] Confirm class endpoints work (create, join, list, delete)
-- [ ] Add class update endpoint (edit name/description)
-- [ ] Add cascading delete (removing class removes members)
+- [x] No Docker for frontend/backend — only PocketBase runs in Docker (via `backend/docker-compose.yml`)
 
-### Frontend
-- [ ] Login page (Tailwind rewrite)
-- [ ] Register page (Tailwind rewrite)
-- [ ] Dashboard page with Create Class dialog + Join Class dialog + class grid
-- [ ] ClassCard component (Tailwind rewrite)
-- [ ] Header component with user info + logout (Tailwind rewrite)
-- [ ] End-to-end test: register → login → create class → join class → delete class
+## Phase 2: Core Features (~4 days)
+### Day 1 Progress (Database & Backend Verification — started, not complete)
+
+**Infrastructure:**
+- [x] Root `.env` now has single-source-of-truth env vars
+- [x] `backend/docker-compose.yml` uses `env_file: ../.env` to read root `.env`
+- [x] Env vars renamed: `POCKETBASE_ADMIN_*` → `PB_ADMIN_*`; PocketBase-native `EMAIL`/`ADMIN_PASSWORD` added
+- [x] PocketBase v0.39.3 running on port 3253
+- [x] Superuser created: ngvu182002@gmail.com
+- [x] `classes` PocketBase collection created (fields: name, description, subject, classCode)
+
+**Backend Auth:**
+- [x] Rust backend compiles and starts on port 3000
+- [x] Fixed `POST /api/auth/register` — create response parsing (PocketBase v0.39 returns record directly, not wrapped in `record`)
+- [x] `POST /api/auth/login` — working
+- [x] `GET /api/auth/me` — working
+
+**Backend Class CRUD:**
+- [x] Recreated `enrollments` collection with `text`/`bool` types (was `relation`/`select` with broken refs)
+- [x] Fixed `created`/`updated` deserialization (made `Option<String>` for PocketBase v0.39 compat)
+- [x] Class creation verified (creates class + enrollment atomically)
+- [x] Class join/list/get/update/delete/leave all verified via API
+- [x] Cascading delete verified (class deletion removes all enrollments)
+
+**Frontend:**
+- [x] Added `deleteClass` / `updateClass` / `getClassById` to `api.tsx`
+- [x] Created `ClassDetail.tsx` page with class info, members list, edit dialog, delete confirmation
+- [x] Updated `ClassCard.tsx` to navigate to `/classes/:id` on click
+- [x] Updated `router.tsx` with `/classes/:id` route (protected)
+- [x] Frontend compiles with zero TS errors (`tsc --noEmit`)
 
 ## Phase 3: AI Test Analysis (~7 days)
 ### Backend
@@ -84,8 +101,8 @@
 - [ ] Write README with setup instructions
 - [ ] Final end-to-end walkthrough
 
-## Blockers
-None.
+## Current Blockers
+- Enrollments collection schema in PocketBase has malformed select field values and broken relation constraints — needs to be recreated with correct JSON schema
 
 ## Evolving Decisions
 
@@ -110,6 +127,9 @@ None.
 | 2026-06-14 | No Docker for frontend/backend services | Simpler dev workflow; only PocketBase in Docker |
 | 2026-06-14 | Keep MUI instead of switching to Tailwind | User prefers MUI; saves rewrite effort |
 | 2026-06-14 | No root docker-compose.yml | Only PocketBase needs Docker; frontend/backend run natively |
+| 2026-06-15 | PocketBase v0.39 uses `fields` not `schema` for collection creation | API change in newer PocketBase |
+| 2026-06-15 | Relation/select field creation requires SQLite injection | PocketBase v0.39 admin API rejects relation/select field definitions via JSON |
+| 2026-06-15 | Base collections need `listRule`/`viewRule` set to `""` | Superuser auth still requires permissive rules in v0.39 for full record data |
 
 ## Notes
 - 30 day deadline: ~22 days coding, ~8 days thesis writing

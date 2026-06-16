@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext'
 
 const queryClient = new QueryClient()
 
+// Entry point: mounts the React app with QueryClient, Auth, and Router providers.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

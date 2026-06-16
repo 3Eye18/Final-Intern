@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import { useAuth } from '../context/AuthContext'
 
+// Login page with email/password form and error handling.
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

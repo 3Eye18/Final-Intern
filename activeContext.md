@@ -1,66 +1,53 @@
 # Active Context
 
 ## Current Status
-Planning complete. Ready to start building. Old project at `/home/thirdeye18/Documents/Internship` has reusable backend code.
+**Phase 2, Day 2** — Fixed enrollment schema blocker, verified all class CRUD endpoints, added class detail page with edit/delete UI.
 
-## Recent Decisions
-- **Tech stack**: Rust (Axum) + React (Vite) + Tailwind + PocketBase + Docker + OpenAI API
-- **Thesis focus**: System architecture and integration patterns (Option 1 — programming focused)
-- **AI feature**: Upload test file (PDF/txt) → AI parses questions, evaluates difficulty against target grade, suggests replacements
-- **Online test taking**: Teacher creates test via file upload → students take it → auto-graded
-- **Anti-cheat**: Tab switch detection via `visibilitychange` (warning then auto-submit)
-- **Question shuffling**: per-student unique permutation of questions + options
-- **No backtracking**: students cannot revise previous answers
-- **Cut**: Face cam proctoring
-- **Auth**: Custom JWT (jsonwebtoken crate), Rust API validates, PocketBase stores users
-- **All API calls go through Rust** (not direct PocketBase from React)
-- **Reuse**: old project's layered architecture (routes → handlers → services → repositories → PocketBase client), strip unneeded domains
+## What Changed
+- **PocketBase `enrollments` collection** — deleted the broken collection (had malformed `relation`/`select` field types with empty refs), recreated via admin API with `text`/`bool` types (`userID`, `classID`, `role` as text; `isHeadTeacher` as bool). All rules set to `""` (permissive).
+- **Backend models** — `created`/`updated` fields changed from `String` to `Option<String>` in `Class` and `Enrollment` domain structs and their PocketBase response counterparts (PocketBase v0.39 skips these when autodate fields have `onCreate: false`).
+- **Frontend** — Added `deleteClass`, `updateClass`, `getClassById` to `api.tsx`. Created `ClassDetail.tsx` page (shows class info, members list, edit dialog, delete confirmation). Updated `ClassCard.tsx` to navigate to detail page on click. Added `/classes/:id` route to router.
 
-## Open Questions
-- Which specific file types for upload? (PDF + .txt confirmed; .docx maybe?)
-- **Thesis title**: "Design and Implementation of a Classroom Management System with LLM-Based Test Quality Evaluation and Online Assessment"
+## What's Working
+- PocketBase Docker container on port 3253
+- `classes` and `enrollments` collections with correct schemas
+- Backend on port 3000, all 9 class CRUD endpoints verified:
+  - `POST /api/classes` — create class + enrollment
+  - `GET /api/classes` — list user's classes with role
+  - `GET /api/classes/:id` — get single class
+  - `GET /api/classes/code/:code` — lookup by join code
+  - `POST /api/classes/join` — join via code
+  - `GET /api/classes/:id/members` — teachers + students
+  - `PUT /api/classes/:id` — update class (teacher only)
+  - `DELETE /api/classes/:id` — delete class + cascading enrollments
+  - `POST /api/classes/:id/leave` — leave class
+- Auth endpoints (register, login, me) — all working
+- Frontend compiles with zero TS errors
+- ClassCard navigates to class detail page
+- Class detail page: shows info, members, edit/delete actions
 
-## Build Phases
+## Remaining Backlog (Phase 2)
+- [ ] Transfer admin frontend UI (optional, lower priority)
+- [ ] End-to-end manual test: register → login → create → join → edit → delete
 
-### Phase 1: Scaffold (~2 days)
-- Copy backend from old project, strip to auth + class + enrollment only
-- Create root `docker-compose.yml` (PocketBase + Rust API + Vite frontend)
-- Create frontend with Vite + React + Tailwind
-- Copy old frontend API service, auth context, router pattern
+## Next Steps
+- Phase 3: AI Test Analysis — create PocketBase collections, Rust models/repos/services, file upload, OpenAI integration
+- Or address any remaining Phase 2 polish if needed
 
-### Phase 2: Core Features (~4 days)
-- Auth (register/login/logout/session) — endpoints copied from old project
-- Class CRUD (create, join via code, list, delete) — endpoints copied from old project
-- Dashboard UI (create dialog, join dialog, class list)
+## Known Issues
+- PocketBase v0.39 doesn't include `created`/`updated` in record responses when autodate fields have `onCreate: false` — worked around with `Option<String>`
+- Email verification required before login (can verify users via admin API or PocketBase admin UI)
+- No test suite for class CRUD (manual verification only)
 
-### Phase 3: AI Test Analysis (~7 days)
-- PocketBase collections: `tests`, `questions`
-- File upload endpoint (`POST /api/tests/upload`) — accepts PDF/txt
-- Text extraction (direct read for txt, `pdf-extract` crate for PDF)
-- OpenAI API integration (structured prompt → parse response)
-- AI evaluation results UI (flags for too easy/hard, accept/replace flow)
-
-### Phase 4: Online Test Taking (~5 days)
-- PocketBase collections: `submissions`, `answers`
-- Test start/question fetch/answer submit/submit & grade endpoints
-- Tab switch detection (frontend, `visibilitychange` event)
-- Results page (student sees score, teacher sees roster)
-
-### Phase 5: Thesis Evaluation (~4 days)
-- Create sample tests, run AI, collect screenshots
-- Lightweight comparison: AI vs quick human review
-- Polish loading/error/empty states
-
-## Next Steps (immediate)
-1. Set up Docker scaffolding (docker-compose.yml, .env)
-2. Copy and strip backend code from old project
-3. Scaffold React frontend (Vite + Tailwind)
-4. Wire up auth flow end-to-end
-5. Wire up class CRUD flow end-to-end
-
-## Known Challenges
-- Old project uses MUI (needs full Tailwind rewrite for frontend)
-- OpenAI API key must be configured in `.env` for AI feature
-- PDF text extraction quality varies with scanned/handwritten content
-- Need to ensure Docker networking between three services works
-- Old backend has its own `.git/` — avoid conflicts when copying
+## Files Changed This Session
+| File | Change |
+|------|--------|
+| `backend/src/models/enrollment.rs` | Made `created`/`updated` optional in `Enrollment` and `PocketBaseEnrollmentResponse` |
+| `backend/src/models/class.rs` | Made `created`/`updated` optional in `Class` and `PocketBaseClassResponse` |
+| `backend/src/handlers/class_handler.rs` | Temporarily added debug error logging (reverted) |
+| `frontend/src/services/api.tsx` | Added `deleteClass`, `updateClass`, `getClassById` |
+| `frontend/src/pages/ClassDetail.tsx` | New — class detail with edit/delete, members list |
+| `frontend/src/router.tsx` | Added `/classes/:id` route |
+| `frontend/src/components/ClassCard.tsx` | Added `onClick` navigation to `/classes/:id` |
+| `progress.md` | Updated Phase 2 completion |
+| `activeContext.md` | Updated to reflect current state |

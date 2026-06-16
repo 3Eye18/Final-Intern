@@ -7,6 +7,7 @@ interface HeaderProps {
   onLogout: () => void
 }
 
+// Top app bar showing the app name and a user avatar menu with logout option.
 export default function Header({ user, onLogout }: HeaderProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
 

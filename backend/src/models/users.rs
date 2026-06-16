@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+/// A user record returned by the API after PocketBase fields are flattened.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct User {
     pub id: String,
@@ -11,6 +12,7 @@ pub struct User {
     pub updated: String,
 }
 
+/// Payload for POST /api/auth/register.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RegisterRequest {
     pub email: String,
@@ -19,24 +21,28 @@ pub struct RegisterRequest {
     pub name: String,
 }
 
+/// Payload for POST /api/auth/login.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LoginRequest {
     pub identity: String,
     pub password: String,
 }
 
+/// Response body returned after successful register or login.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthResponse {
     pub token: String,
     pub user: User,
 }
 
+/// Payload for PUT /api/auth/me.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateUserRequest {
     pub name: Option<String>,
     pub avatar: Option<String>,
 }
 
+/// Raw PocketBase user record as returned by the API (snake_case fields).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PocketBaseUserResponse {
     pub id: String,
@@ -49,6 +55,7 @@ pub struct PocketBaseUserResponse {
     pub updated: String,
 }
 
+/// Raw PocketBase auth response containing both the record and JWT token.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PocketBaseAuthResponse {
     #[serde(rename = "record")]
@@ -56,6 +63,7 @@ pub struct PocketBaseAuthResponse {
     pub token: String,
 }
 
+/// Converts the raw PocketBase response into our cleaner User struct.
 impl From<PocketBaseUserResponse> for User {
     fn from(resp: PocketBaseUserResponse) -> Self {
         User {

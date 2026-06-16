@@ -3,7 +3,9 @@ import { useAuth } from './context/AuthContext'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
+import ClassDetail from './pages/ClassDetail'
 
+// Wraps routes that require authentication — redirects to /login if not logged in.
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
 
@@ -18,6 +20,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+// Wraps routes that should only be accessible to unauthenticated users — redirects to / if logged in.
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
 
@@ -54,6 +57,14 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <Dashboard />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: '/classes/:id',
+    element: (
+      <ProtectedRoute>
+        <ClassDetail />
       </ProtectedRoute>
     ),
   },

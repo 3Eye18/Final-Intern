@@ -7,9 +7,10 @@ use axum::{
 
 use super::auth_handler::{ApiResponse, Claims};
 use crate::config::AppState;
-use crate::models::class::{Class, CreateClassRequest, JoinClassRequest, ClassMembers, ClassWithRole, TransferAdminRequest};
+use crate::models::class::{CreateClassRequest, JoinClassRequest, ClassMembers, TransferAdminRequest};
 use crate::models::enrollment::Enrollment;
 
+/// Maps an error message string to the appropriate HTTP status code.
 fn get_error_status(message: &str) -> StatusCode {
     if message.contains("Not a member") || message.contains("Not enrolled") {
         StatusCode::FORBIDDEN
@@ -22,6 +23,7 @@ fn get_error_status(message: &str) -> StatusCode {
     }
 }
 
+/// POST /api/classes — creates a new class and enrolls the creator as head teacher.
 pub async fn create_class(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
@@ -41,6 +43,7 @@ pub async fn create_class(
     }
 }
 
+/// GET /api/classes/:class_id — returns a single class if the requester is a member.
 pub async fn get_class(
     State(state): State<AppState>,
     Path(class_id): Path<String>,
@@ -72,6 +75,7 @@ pub async fn get_class(
     ).into_response()
 }
 
+/// GET /api/classes/code/:code — looks up a class by its join code (public, no auth).
 pub async fn get_class_by_code(
     State(state): State<AppState>,
     Path(code): Path<String>,
@@ -94,6 +98,7 @@ pub async fn get_class_by_code(
     }
 }
 
+/// GET /api/classes — lists all classes the authenticated user belongs to.
 pub async fn list_classes(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
@@ -112,6 +117,7 @@ pub async fn list_classes(
     }
 }
 
+/// PUT /api/classes/:class_id — updates class details (teachers only).
 pub async fn update_class(
     State(state): State<AppState>,
     Path(class_id): Path<String>,
@@ -150,6 +156,7 @@ pub async fn update_class(
     }
 }
 
+/// DELETE /api/classes/:class_id — deletes a class (head teacher only).
 pub async fn delete_class(
     State(state): State<AppState>,
     Path(class_id): Path<String>,
@@ -197,6 +204,7 @@ pub async fn delete_class(
     }
 }
 
+/// POST /api/classes/join — enrolls the authenticated user in a class via join code.
 pub async fn join_class(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
@@ -217,6 +225,7 @@ pub async fn join_class(
     }
 }
 
+/// POST /api/classes/:class_id/leave — removes the authenticated user from a class.
 pub async fn leave_class(
     State(state): State<AppState>,
     Path(class_id): Path<String>,
@@ -237,6 +246,7 @@ pub async fn leave_class(
     }
 }
 
+/// GET /api/classes/:class_id/members — lists all teachers and students (members only).
 pub async fn list_class_members(
     State(state): State<AppState>,
     Path(class_id): Path<String>,
@@ -264,6 +274,7 @@ pub async fn list_class_members(
     }
 }
 
+/// POST /api/classes/:class_id/transfer-admin — transfers head-teacher role (head teacher only).
 pub async fn transfer_head_teacher(
     State(state): State<AppState>,
     Path(class_id): Path<String>,

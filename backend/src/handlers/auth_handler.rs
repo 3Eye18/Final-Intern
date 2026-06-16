@@ -11,6 +11,7 @@ pub use crate::infra::response::ApiResponse;
 use crate::config::AppState;
 use crate::models::users::{AuthResponse, LoginRequest, RegisterRequest, UpdateUserRequest};
 
+/// POST /api/auth/register — creates a new user account and returns a JWT.
 pub async fn register(
     State(state): State<AppState>,
     Json(payload): Json<RegisterRequest>,
@@ -32,6 +33,7 @@ pub async fn register(
     }
 }
 
+/// POST /api/auth/login — authenticates with email/ password and returns a JWT.
 pub async fn login(
     State(state): State<AppState>,
     Json(payload): Json<LoginRequest>,
@@ -54,6 +56,7 @@ pub async fn login(
     }
 }
 
+/// GET /api/auth/me — returns the currently authenticated user's profile.
 pub async fn get_me(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
@@ -69,6 +72,7 @@ pub async fn get_me(
     }
 }
 
+/// PUT /api/auth/me — updates the authenticated user's profile (name, avatar).
 pub async fn update_me(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
@@ -85,6 +89,7 @@ pub async fn update_me(
     }
 }
 
+/// DELETE /api/auth/me — permanently deletes the authenticated user's account.
 pub async fn delete_me(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
@@ -103,6 +108,8 @@ pub async fn delete_me(
     }
 }
 
+/// Axum middleware that extracts and validates the JWT from the Authorization header.
+/// On success, inserts `Claims` into the request extensions for downstream handlers.
 pub async fn auth_middleware(
     State(state): State<AppState>,
     mut request: axum::extract::Request,

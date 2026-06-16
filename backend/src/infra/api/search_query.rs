@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+/// Query parameters for PocketBase record search/list, serialized as camelCase.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchQuery {

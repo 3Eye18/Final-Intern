@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { Paper, Typography, Box, Chip } from '@mui/material'
 import type { ClassWithRole } from '../services/api'
 
@@ -5,7 +6,9 @@ interface ClassCardProps {
   classData: ClassWithRole
 }
 
+// Displays a single class as a Material UI card with name, description, role chip, join code, and admin badge.
 export default function ClassCard({ classData }: ClassCardProps) {
+  const navigate = useNavigate()
   const roleColors = {
     teacher: '#1976d2',
     student: '#388e3c',
@@ -14,6 +17,7 @@ export default function ClassCard({ classData }: ClassCardProps) {
   return (
     <Paper
       elevation={2}
+      onClick={() => navigate(`/classes/${classData.id}`)}
       sx={{
         p: 3,
         height: '100%',

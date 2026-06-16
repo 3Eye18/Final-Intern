@@ -11,10 +11,12 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null)
 
+// Provides authentication state (user, loading) and actions (login, register, logout) to all children.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
 
+  // On mount, check for an existing token and restore the user session.
   useEffect(() => {
     const token = api.getToken()
     if (token) {
@@ -31,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Authenticates with email/password, stores the JWT, and loads the user profile.
   const login = async (email: string, password: string) => {
     const res = await api.login(email, password)
     if (res.success && res.data) {
@@ -44,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { success: false, message: res.message || 'Login failed' }
   }
 
+  // Creates a new account, stores the JWT, and loads the user profile.
   const register = async (name: string, email: string, password: string) => {
     const res = await api.register(email, password, name)
     if (res.success && res.data) {
@@ -53,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { success: false, message: res.message || 'Registration failed' }
   }
 
+  // Clears the stored token and user state.
   const logout = () => {
     api.logout()
     setUser(null)
@@ -65,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 }
 
+// Hook to access auth context — throws if used outside AuthProvider.
 export function useAuth() {
   const context = useContext(AuthContext)
   if (!context) {

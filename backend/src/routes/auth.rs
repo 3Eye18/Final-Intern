@@ -9,6 +9,9 @@ use crate::handlers::auth_handler::{
     auth_middleware, delete_me, get_me, login, register, update_me,
 };
 
+/// Builds the auth route group:
+/// - Public: `/api/auth/register`, `/api/auth/login`
+/// - Protected (JWT required): `/api/auth/me` (GET, PUT, DELETE)
 pub fn routes(state: AppState) -> Router {
     let public_routes = Router::new()
         .route("/api/auth/register", post(register))

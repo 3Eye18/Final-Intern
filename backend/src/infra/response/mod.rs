@@ -1,5 +1,7 @@
 use serde::Serialize;
 
+/// Generic API response wrapper used by all endpoints.
+/// Contains a `success` flag, optional `data`, and optional `message`.
 #[derive(Debug, Serialize)]
 pub struct ApiResponse<T> {
     pub success: bool,
@@ -8,6 +10,7 @@ pub struct ApiResponse<T> {
 }
 
 impl<T> ApiResponse<T> {
+    /// Creates a successful response with the given data.
     pub fn success(data: T) -> Self {
         Self {
             success: true,
@@ -16,6 +19,7 @@ impl<T> ApiResponse<T> {
         }
     }
 
+    /// Creates an error response with a message (no data).
     pub fn error(message: &str) -> ApiResponse<()> {
         ApiResponse {
             success: false,
@@ -26,6 +30,7 @@ impl<T> ApiResponse<T> {
 }
 
 impl ApiResponse<()> {
+    /// Creates a successful response with no data payload.
     pub fn success_null() -> ApiResponse<()> {
         ApiResponse {
             success: true,

@@ -44,3 +44,4 @@ Backend code is copied from old project at `/home/thirdeye18/Documents/Internshi
 11. **When unsure about scope, do less and confirm** — don't over-engineer.
 12. **Security**: never log secrets, hardcode credentials, commit `.env` files, or disable SSL verification. Secrets go in environment variables only.
 13. **Single source of truth**: Root `.env` is the only env file. Root `.gitignore` is the only gitignore. No subdirectory has its own `.env`, `.env.example`, or `.gitignore`.
+14. **Add doc comments to every function** — every Rust function/struct/enum impl must have a `///` doc comment explaining its purpose. Every React component, hook, and helper function must have a `//` comment. Use Go-style brevity: one line describing what it does, not how.

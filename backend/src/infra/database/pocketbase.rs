@@ -7,6 +7,8 @@ use tracing::{error, info};
 
 use crate::infra::api::search_query::SearchQuery;
 
+/// HTTP client for talking to PocketBase's REST API. Wraps authentication and
+/// provides typed methods for CRUD, search, auth, and verification.
 pub struct PocketbaseClient {
   pocketbase_url: Arc<String>,
   pocketbase_token: Arc<String>,
@@ -14,6 +16,7 @@ pub struct PocketbaseClient {
 }
 
 impl PocketbaseClient {
+  /// Sends a GET request to list/search records in a collection.
   pub async fn search(&self, collection: &str, params: SearchQuery) -> anyhow::Result<String> {
     let response = self
       .client
@@ -35,6 +38,7 @@ impl PocketbaseClient {
     Ok(body)
   }
 
+  /// Like `search`, but also expands a relation field via the `expand` query param.
   pub async fn search_with_expand(
     &self,
     collection: &str,
@@ -79,6 +83,7 @@ impl PocketbaseClient {
     Ok(body)
   }
 
+  /// Fetches a single record and expands a relation field.
   pub async fn get_with_expand(
     &self,
     collection: &str,
@@ -105,6 +110,7 @@ impl PocketbaseClient {
     Ok(body)
   }
 
+  /// Fetches a single record by ID.
   pub async fn view(&self, collection: &str, id: &str) -> anyhow::Result<String> {
     let response = self
       .client
@@ -125,6 +131,7 @@ impl PocketbaseClient {
     Ok(body)
   }
 
+  /// Creates a new record in the given collection.
   pub async fn create(&self, collection: &str, data: &str) -> anyhow::Result<String> {
     let url = format!(
       "{}/api/collections/{}/records",
@@ -153,6 +160,7 @@ impl PocketbaseClient {
     Ok(body)
   }
 
+  /// Updates an existing record in the given collection.
   pub async fn update(
     &self,
     collection: &str,
@@ -179,6 +187,7 @@ impl PocketbaseClient {
     Ok(body)
   }
 
+  /// Deletes a record from the given collection.
   pub async fn delete(&self, collection: &str, id: &str) -> anyhow::Result<String> {
     let response = self
       .client
@@ -199,6 +208,7 @@ impl PocketbaseClient {
     Ok(body)
   }
 
+  /// Authenticates a collection user with email/username and password (PocketBase auth-with-password).
   pub async fn auth_with_password(
     &self,
     collection: &str,
@@ -230,6 +240,7 @@ impl PocketbaseClient {
     Ok(body)
   }
 
+  /// Sends a verification email for a collection user's email address.
   pub async fn request_verification(
     &self,
     collection: &str,
@@ -262,12 +273,14 @@ impl PocketbaseClient {
   }
 }
 
+/// Payload for PocketBase admin/superuser login.
 #[derive(Serialize, Deserialize, Debug)]
 struct PocketbaseLoginRequest {
   identity: String,
   password: String,
 }
 
+/// Authenticates as a PocketBase admin and returns a configured client.
 pub async fn create_pocketbase_connection(
   host_url: String,
   auth_url: String,
@@ -303,7 +316,7 @@ pub async fn create_pocketbase_connection(
     .ok_or_else(|| anyhow::anyhow!("Fatal: Cannot get Pocketbase token from response"))?
     .to_string();
 
-  info!("✅ Successfully created Pocketbase connection!");
+  info!("Successfully created Pocketbase connection!");
 
   Ok(PocketbaseClient {
     pocketbase_url: Arc::new(host_url),

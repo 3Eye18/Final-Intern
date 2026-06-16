@@ -18,6 +18,7 @@ import { useAuth } from '../context/AuthContext'
 import ClassCard from '../components/ClassCard'
 import Header from '../components/Header'
 
+// Main dashboard page — shows the user's classes and provides create/join dialogs.
 export default function Dashboard() {
   const { user, logout } = useAuth()
   const [classes, setClasses] = useState<ClassWithRole[]>([])
@@ -34,6 +35,7 @@ export default function Dashboard() {
     loadClasses()
   }, [])
 
+  // Fetches the user's class list from the API.
   const loadClasses = async () => {
     setLoading(true)
     const res = await api.getClasses()
@@ -45,6 +47,7 @@ export default function Dashboard() {
     setLoading(false)
   }
 
+  // Creates a new class and refreshes the list.
   const handleCreateClass = async () => {
     if (!className.trim()) return
     setActionLoading(true)
@@ -60,6 +63,7 @@ export default function Dashboard() {
     setActionLoading(false)
   }
 
+  // Joins a class via code and refreshes the list.
   const handleJoinClass = async () => {
     if (!classCode.trim()) return
     setActionLoading(true)

@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import { useAuth } from '../context/AuthContext'
 
+// Registration page with name/email/password fields, validation, and success state.
 export default function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')

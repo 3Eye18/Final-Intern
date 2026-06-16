@@ -4,6 +4,7 @@
 - Ask before deleting files or making breaking changes
 - When unsure about scope, do less and confirm
 - Load external rule files only when relevant to the task
+- Add doc comments to every function describing its purpose
 
 ## Security — NEVER DO
 - Never log secrets, tokens, or passwords

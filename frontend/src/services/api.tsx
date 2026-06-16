@@ -29,9 +29,11 @@ export interface ClassWithRole {
   isHeadTeacher: boolean
 }
 
+// HTTP client that manages JWT auth tokens and provides typed methods for all API endpoints.
 class ApiService {
   private token: string | null = null
 
+  // Stores or clears the JWT token in both memory and localStorage.
   setToken(token: string | null) {
     this.token = token
     if (token) {
@@ -41,6 +43,7 @@ class ApiService {
     }
   }
 
+  // Retrieves the JWT token from memory or localStorage.
   getToken(): string | null {
     if (!this.token) {
       this.token = localStorage.getItem('token')
@@ -48,6 +51,7 @@ class ApiService {
     return this.token
   }
 
+  // Core request method: sends an HTTP request and parses the JSON response.
   private async request<T>(
     method: string,
     endpoint: string,
@@ -136,6 +140,18 @@ class ApiService {
 
   async getClassByCode(code: string) {
     return this.get<ClassWithRole>(`/api/classes/code/${code}`)
+  }
+
+  async getClassById(id: string) {
+    return this.get<ClassWithRole>(`/api/classes/${id}`)
+  }
+
+  async updateClass(id: string, data: { name: string; description?: string }) {
+    return this.put<ClassWithRole>(`/api/classes/${id}`, data)
+  }
+
+  async deleteClass(id: string) {
+    return this.delete<string>(`/api/classes/${id}`)
   }
 }
 

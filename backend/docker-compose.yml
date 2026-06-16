@@ -9,10 +9,8 @@ services:
     ports:
       - "3253:8090"
     volumes:
-      - ./pb_data:/pb_data
-    environment:
-      - EMAIL=${PB_ADMIN_EMAIL}
-      - ADMIN_PASSWORD=${PB_ADMIN_PASSWORD}
+      - ../database/pb_data:/pb_data
+    env_file: ../.env
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8090/_/"]
       interval: 30s
